@@ -1,0 +1,28 @@
+Kizer Support Bot — Railway setup
+
+1. If you extracted the ZIP, use its extracted folder as the service root.
+   If you deploy the full monorepo, set Root Directory to:
+   bots/kizer-support-bot
+2. Add a Railway Volume mounted at:
+   /data
+3. Add these Railway Variables:
+   DISCORD_TOKEN=<your fresh Discord bot token>
+   DATA_DIR=/data
+4. Optional variables:
+   DISCORD_CLIENT_ID=<your Discord application ID>
+   DISCORD_GUILD_ID=<your test server ID>
+5. Start command:
+   node src/index.js
+   railway.json already sets this command.
+6. Register the Discord slash commands once:
+   node src/deploy-commands.js
+7. To deploy the extracted local folder with Railway CLI, run:
+   railway link
+   railway up
+
+Do not put a real token in this file, in the ZIP, or in chat.
+Enter it only in Railway Variables. If a token was ever shared in chat,
+reset it in the Discord Developer Portal before using it on Railway.
+
+For each server, run /ticket-setup to add its ticket types and server channels.
+Use the same command and type number later to customize only that type's copy.
