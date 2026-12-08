@@ -1,4 +1,5 @@
 import { ChannelType, EmbedBuilder, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
+import { adminCommands } from "./admin-commands.js";
 
 const manageGuild = PermissionFlagsBits.ManageGuild;
 const commandList = [];
@@ -295,6 +296,7 @@ commandList.push(
   applicationSubmit,
   applicationCancel,
   kizerHelp,
+  ...adminCommands,
 );
 
 export const commands = commandList;
@@ -316,6 +318,15 @@ export const helpEmbed = new EmbedBuilder()
       "`/application-panel` نشر لوحة تجمع عدة نماذج تقديم في قائمة واحدة.",
       "`/application-submit` بدء التقديم.",
       "`/application-cancel` إلغاء جلسة الخاص.",
+      "",
+      "**الإدارة**",
+      "`/ban` `/unban` `/kick` `/timeout` `/untimeout` `/warn` `/warnings` `/clear-warnings`",
+      "`/clear` `/lock` `/unlock` `/slowmode` `/role-add` `/role-remove` `/nickname` `/userinfo` `/serverinfo`",
+      "`/alias` اختصارات للأوامر (مثل بنعالي للحظر) و`/reply` ردود تلقائية.",
+      "",
+      "**الأتمتة**",
+      "`/welcome` الترحيب، `/autorole` رتبة تلقائية، `/reaction-role` رتبة بالإيموجي.",
+      "`/backup` نسخ البيانات واستعادتها (للمالك).",
     ].join("\n"),
   );
 

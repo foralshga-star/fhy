@@ -234,3 +234,5 @@ async function runBroadcast(client, statusMessage, draft) {
   activeBroadcast = false;
   await statusMessage.edit({ content: progress(true) }).catch(() => {});
 }
+
+export { isOwner as isBotOwner, ownerIdsOf };

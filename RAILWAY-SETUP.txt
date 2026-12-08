@@ -11,6 +11,7 @@ Kizer Support Bot — Railway setup
 4. Optional variables:
    DISCORD_CLIENT_ID=<your Discord application ID>
    DISCORD_GUILD_ID=<your test server ID>
+   OWNER_ID=<extra owner user ID for -kizer and /backup, optional>
 5. Start command:
    node src/index.js
    railway.json already sets this command.
@@ -26,3 +27,7 @@ reset it in the Discord Developer Portal before using it on Railway.
 
 For each server, run /ticket-setup to add its ticket types and server channels.
 Use the same command and type number later to customize only that type's copy.
+
+Data safety: keep the Volume mounted at /data. The bot keeps rolling backups in
+/data/backups and DMs the owner a daily backup file. To restore after a reset,
+use /backup import with that file.

@@ -211,3 +211,11 @@ test("broadcast embed is sent in the bot's name and the menu opens the composer"
   assert.equal(menu.custom_id, "broadcast:menu");
   assert.equal(menu.options[0].value, "compose");
 });
+
+test("bundled fonts cover Arabic and Latin so images never show empty boxes", async () => {
+  const { GlobalFonts } = await import("@napi-rs/canvas");
+  await import("../src/fonts.js");
+  const families = GlobalFonts.families.map((entry) => entry.family);
+  assert.ok(families.includes("Kizer Latin"));
+  assert.ok(families.includes("Kizer Arabic"));
+});

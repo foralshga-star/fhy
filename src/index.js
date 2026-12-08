@@ -9,6 +9,16 @@ import {
 import { handleApplicationCommand, handleApplicationComponent, handleApplicationModal, handleDmApplicationMessage } from "./applications.js";
 import { handleTicketCommand, handleTicketComponent, handleTicketModal } from "./tickets.js";
 import { helpEmbed } from "./commands.js";
+import { handleModerationCommand, handlePrefixCommand, moderationCommandNames } from "./moderation.js";
+import {
+  automationCommandNames,
+  handleAutoReply,
+  handleAutomationCommand,
+  handleMemberJoin,
+  handleReactionAdd,
+  handleReactionRemove,
+} from "./automation.js";
+import { backupCommandNames, handleBackupCommand, startBackupJob } from "./backup.js";
 import { handleBroadcastComponent, handleBroadcastMessage, handleBroadcastModal } from "./broadcast.js";
 
 const token = process.env.DISCORD_TOKEN?.trim();
@@ -22,9 +32,10 @@ const client = new Client({
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.DirectMessages,
+    GatewayIntentBits.GuildMessageReactions,
     GatewayIntentBits.MessageContent,
   ],
-  partials: [Partials.Channel],
+  partials: [Partials.Channel, Partials.Message, Partials.Reaction, Partials.User],
 });
 
 client.once("clientReady", () => {
@@ -38,12 +49,19 @@ client.once("clientReady", () => {
     PermissionFlagsBits.ReadMessageHistory,
     PermissionFlagsBits.AttachFiles,
     PermissionFlagsBits.EmbedLinks,
+    PermissionFlagsBits.BanMembers,
+    PermissionFlagsBits.KickMembers,
+    PermissionFlagsBits.ModerateMembers,
+    PermissionFlagsBits.ManageMessages,
+    PermissionFlagsBits.ManageNicknames,
+    PermissionFlagsBits.AddReactions,
   ]);
   const invite = new URL("https://discord.com/oauth2/authorize");
   invite.searchParams.set("client_id", client.user.id);
   invite.searchParams.set("permissions", permissions.toString());
   invite.searchParams.set("scope", "bot applications.commands");
   console.log(`Bot invite link: ${invite.toString()}`);
+  startBackupJob(client);
 });
 
 client.on("interactionCreate", async (interaction) => {
@@ -55,6 +73,12 @@ client.on("interactionCreate", async (interaction) => {
         await handleTicketCommand(interaction);
       } else if (interaction.commandName.startsWith("application-")) {
         await handleApplicationCommand(interaction);
+      } else if (moderationCommandNames.has(interaction.commandName)) {
+        await handleModerationCommand(interaction);
+      } else if (automationCommandNames.has(interaction.commandName)) {
+        await handleAutomationCommand(interaction);
+      } else if (backupCommandNames.has(interaction.commandName)) {
+        await handleBackupCommand(interaction, client);
       }
       return;
     }
@@ -98,6 +122,11 @@ client.on("interactionCreate", async (interaction) => {
 
 client.on("messageCreate", async (message) => {
   try {
+    if (message.guild) {
+      if (await handlePrefixCommand(message)) return;
+      await handleAutoReply(message);
+      return;
+    }
     if (await handleBroadcastMessage(message, client)) return;
     await handleDmApplicationMessage(message);
   } catch (error) {
@@ -106,6 +135,18 @@ client.on("messageCreate", async (message) => {
       await message.reply("تعذر متابعة التقديم. أعد المحاولة أو تواصل مع إدارة السيرفر.").catch(() => {});
     }
   }
+});
+
+client.on("guildMemberAdd", (member) => {
+  handleMemberJoin(member).catch((error) => console.error("Member join flow failed:", error));
+});
+
+client.on("messageReactionAdd", (reaction, user) => {
+  handleReactionAdd(reaction, user).catch((error) => console.error("Reaction add failed:", error));
+});
+
+client.on("messageReactionRemove", (reaction, user) => {
+  handleReactionRemove(reaction, user).catch((error) => console.error("Reaction remove failed:", error));
 });
 
 client.on("error", (error) => {

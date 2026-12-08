@@ -2,37 +2,35 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { GlobalFonts } from "@napi-rs/canvas";
 
-// Railway containers have no system fonts, so Arabic text would render as empty boxes.
-// We register Noto Sans Arabic (bundled through npm) and use it for all transcript images.
+// Railway containers have no system fonts, so we bundle our own through npm:
+// Noto Sans (Latin letters, digits, punctuation) and Noto Sans Arabic (Arabic script).
 const require = createRequire(import.meta.url);
-const filesDirectory = path.join(
-  path.dirname(require.resolve("@fontsource/noto-sans-arabic/package.json")),
-  "files",
-);
+const filesOf = (packageName) =>
+  path.join(path.dirname(require.resolve(`${packageName}/package.json`)), "files");
+const latinFiles = filesOf("@fontsource/noto-sans");
+const arabicFiles = filesOf("@fontsource/noto-sans-arabic");
 
 let registered = false;
 
 export function registerFonts() {
   if (registered) return;
   registered = true;
-  for (const [family, weight, subset] of [
-    ["Kizer Arabic", 400, "arabic"],
-    ["Kizer Arabic", 700, "arabic"],
-    ["Kizer Latin", 400, "latin"],
-    ["Kizer Latin", 700, "latin"],
-  ]) {
+  const fonts = [
+    ["Kizer Latin", path.join(latinFiles, "noto-sans-latin-700-normal.woff2")],
+    ["Kizer Latin", path.join(latinFiles, "noto-sans-latin-400-normal.woff2")],
+    ["Kizer Arabic", path.join(arabicFiles, "noto-sans-arabic-arabic-700-normal.woff2")],
+    ["Kizer Arabic", path.join(arabicFiles, "noto-sans-arabic-arabic-400-normal.woff2")],
+  ];
+  for (const [family, file] of fonts) {
     try {
-      GlobalFonts.registerFromPath(
-        path.join(filesDirectory, `noto-sans-arabic-${subset}-${weight}-normal.woff2`),
-        `${family} ${weight}`,
-      );
+      if (!GlobalFonts.registerFromPath(file, family)) console.error(`Font was not loaded: ${file}`);
     } catch (error) {
-      console.error(`Could not register font ${family} ${weight}:`, error.message);
+      console.error(`Could not register font ${file}:`, error.message);
     }
   }
 }
 
 registerFonts();
 
-// Arabic first, then Latin/digits, then anything the system has.
-export const fontStack = '"Kizer Arabic", "Kizer Latin", Arial, sans-serif';
+// Latin first, then Arabic; the renderer falls back glyph by glyph.
+export const fontStack = '"Kizer Latin", "Kizer Arabic", sans-serif';
