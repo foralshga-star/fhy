@@ -8,7 +8,10 @@ import {
 } from "discord.js";
 import { handleApplicationCommand, handleApplicationComponent, handleApplicationModal, handleDmApplicationMessage } from "./applications.js";
 import { handleTicketCommand, handleTicketComponent, handleTicketModal } from "./tickets.js";
-import { helpEmbed } from "./commands.js";
+import { commandJson, helpEmbed } from "./commands.js";
+import { registerCommands } from "./register.js";
+import { getStore, saveStore } from "./store.js";
+import { createHash } from "node:crypto";
 import { handleModerationCommand, handlePrefixCommand, moderationCommandNames } from "./moderation.js";
 import {
   automationCommandNames,
@@ -38,6 +41,27 @@ const client = new Client({
   partials: [Partials.Channel, Partials.Message, Partials.Reaction, Partials.User],
 });
 
+// Registers the slash commands by itself whenever they change (set AUTO_REGISTER_COMMANDS=false to disable).
+async function syncCommands() {
+  if (process.env.AUTO_REGISTER_COMMANDS === "false") return;
+  try {
+    const guildId = process.env.DISCORD_GUILD_ID?.trim() || "";
+    const hash = createHash("sha256").update(`${guildId}:${JSON.stringify(commandJson())}`).digest("hex");
+    const meta = getStore().meta;
+    if (meta.commandsHash === hash) return;
+    const { count, scope } = await registerCommands({
+      token,
+      clientId: process.env.DISCORD_CLIENT_ID?.trim() || client.user.id,
+      guildId,
+    });
+    meta.commandsHash = hash;
+    await saveStore();
+    console.log(`Registered ${count} slash commands ${scope}.`);
+  } catch (error) {
+    console.error("Could not register slash commands automatically:", error.message);
+  }
+}
+
 client.once("clientReady", () => {
   console.log(`Kizer Support Bot is online as ${client.user.tag}`);
   console.log(`The bot is currently in ${client.guilds.cache.size} server(s).`);
@@ -62,6 +86,7 @@ client.once("clientReady", () => {
   invite.searchParams.set("scope", "bot applications.commands");
   console.log(`Bot invite link: ${invite.toString()}`);
   startBackupJob(client);
+  syncCommands();
 });
 
 client.on("interactionCreate", async (interaction) => {

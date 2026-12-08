@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env src/index.js",
     "commands": "node --env-file-if-exists=.env src/deploy-commands.js",
-    "check": "node --check src/index.js && node --check src/commands.js && node --check src/tickets.js && node --check src/applications.js && node --check src/transcripts.js && node --check src/store.js && node --check src/utils.js && node --check src/fonts.js && node --check src/broadcast.js && node --check src/moderation.js && node --check src/automation.js && node --check src/backup.js && node --check src/ui.js && node --check src/action-meta.js && node --check src/admin-commands.js && node --check src/deploy-commands.js",
+    "check": "node --check src/index.js && node --check src/commands.js && node --check src/tickets.js && node --check src/applications.js && node --check src/transcripts.js && node --check src/store.js && node --check src/utils.js && node --check src/fonts.js && node --check src/broadcast.js && node --check src/moderation.js && node --check src/automation.js && node --check src/backup.js && node --check src/ui.js && node --check src/action-meta.js && node --check src/admin-commands.js && node --check src/register.js && node --check src/deploy-commands.js",
     "test": "node --test"
   },
   "dependencies": {
