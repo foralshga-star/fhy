@@ -1,12 +1,6 @@
-import { createCanvas, GlobalFonts, loadImage } from "@napi-rs/canvas";
-import { fileURLToPath } from "node:url";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
+import { fontFamily } from "./fonts.js";
 import { EmbedBuilder } from "discord.js";
-
-// خط عربي مرفق مع المشروع حتى لا نعتمد على خطوط السيرفر
-for (const weight of ["Regular", "Bold"]) {
-  const file = fileURLToPath(new URL(`../fonts/IBMPlexSansArabic-${weight}.ttf`, import.meta.url));
-  if (!GlobalFonts.registerFromPath(file, "Kizer Arabic")) console.warn(`Could not load font: ${file}`);
-}
 
 const width = 1400;
 const pageLimit = 2500;
@@ -93,7 +87,7 @@ function imageSize(image, maximumWidth = 900, maximumHeight = 500) {
 
 async function buildMessageSegments(message) {
   const fontProbe = createCanvas(10, 10).getContext("2d");
-  fontProbe.font = "27px Kizer Arabic, sans-serif";
+  fontProbe.font = `27px ${fontFamily}`;
   const body = safeText(message.content);
   const embedLines = message.embeds.flatMap((embed) =>
     [embed.title, embed.description, ...embed.fields.map((field) => `${field.name}: ${field.value}`)]
@@ -171,10 +165,10 @@ function renderPage(segments, pageNumber, totalPages, channelName) {
   context.fillStyle = "#7772ff";
   drawRoundedRect(context, margin, 42, 9, 110, 4);
   context.fillStyle = "#f4f4f6";
-  context.font = "bold 42px Kizer Arabic, sans-serif";
+  context.font = `bold 42px ${fontFamily}`;
   context.fillText("Kizer Support | سجل المحادثة", width - margin, 88);
   context.fillStyle = "#b9bac4";
-  context.font = "23px Kizer Arabic, sans-serif";
+  context.font = `23px ${fontFamily}`;
   context.fillText(`#${safeText(channelName)}   صفحة ${pageNumber} من ${totalPages}`, width - margin, 134);
 
   let y = 190;
@@ -187,24 +181,24 @@ function renderPage(segments, pageNumber, totalPages, channelName) {
 
     const rightEdge = width - margin - 34;
     context.fillStyle = "#fafafd";
-    context.font = "bold 25px Kizer Arabic, sans-serif";
+    context.font = `bold 25px ${fontFamily}`;
     context.fillText(segment.authorName, rightEdge, y + 43);
     context.fillStyle = "#aeb0bb";
-    context.font = "18px Kizer Arabic, sans-serif";
+    context.font = `18px ${fontFamily}`;
     context.textAlign = "left";
     context.fillText(segment.timestamp, margin + 34, y + 43);
     context.textAlign = "right";
 
     let lineY = y + 86;
     context.fillStyle = "#ececf0";
-    context.font = "27px Kizer Arabic, sans-serif";
+    context.font = `27px ${fontFamily}`;
     for (const line of segment.lines) {
       context.fillText(line, rightEdge, lineY);
       lineY += 40;
     }
 
     context.fillStyle = "#c3c4cc";
-    context.font = "18px Kizer Arabic, sans-serif";
+    context.font = `18px ${fontFamily}`;
     for (const line of segment.attachmentLines) {
       for (const wrapped of wrapText(context, line, textWidth - 64)) {
         context.fillText(wrapped, rightEdge, lineY);
@@ -223,7 +217,7 @@ function renderPage(segments, pageNumber, totalPages, channelName) {
       context.drawImage(item.image, rightEdge - size.width, lineY, size.width, size.height);
       context.restore();
       context.fillStyle = "#c9c9d1";
-      context.font = "16px Kizer Arabic, sans-serif";
+      context.font = `16px ${fontFamily}`;
       context.fillText(item.name, rightEdge, lineY + size.height + 25);
       lineY += size.height + 48;
     }
@@ -232,7 +226,7 @@ function renderPage(segments, pageNumber, totalPages, channelName) {
 
   context.textAlign = "center";
   context.fillStyle = "#9294a0";
-  context.font = "17px Kizer Arabic, sans-serif";
+  context.font = `17px ${fontFamily}`;
   context.fillText("Kizer Support Bot", width / 2, canvas.height - 32);
   return canvas.toBuffer("image/png");
 }

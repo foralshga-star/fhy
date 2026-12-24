@@ -8,12 +8,13 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env src/index.js",
-    "commands": "node --env-file-if-exists=.env src/deploy-commands.js",
-    "check": "node --check src/index.js && node --check src/commands.js && node --check src/tickets.js && node --check src/applications.js && node --check src/transcripts.js && node --check src/store.js && node --check src/utils.js && node --check src/logs.js && node --check src/deploy-commands.js",
-    "test": "node --test"
+    "start": "node --env-file-if-exists=.env index.js",
+    "commands": "node --env-file-if-exists=.env deploy-commands.js",
+    "check": "node --check index.js && node --check commands.js && node --check tickets.js && node --check applications.js && node --check transcripts.js && node --check store.js && node --check utils.js && node --check logs.js && node --check deploy-commands.js && node --check fonts.js"
   },
   "dependencies": {
+    "@fontsource/noto-sans": "5.3.1",
+    "@fontsource/noto-sans-arabic": "5.3.1",
     "@napi-rs/canvas": "^1.2.1",
     "discord.js": "^14.28.1"
   }
